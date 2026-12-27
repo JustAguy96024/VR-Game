@@ -1,1 +1,219 @@
+<!DOCTYPE html>
 
+<html>
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>VR Game</title>
+
+  <style>
+
+    body {
+
+      margin: 0;
+
+      overflow: hidden;
+
+      background: #10131a;
+
+      font-family: Arial, sans-serif;
+
+    }
+
+    #info {
+
+      position: absolute;
+
+      top: 15px;
+
+      width: 100%;
+
+      text-align: center;
+
+      color: white;
+
+      pointer-events: none;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div id="info">VR GAME | TEST ROOM</div>
+
+  <script type="module">
+
+    import * as THREE from
+
+      'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+    import { VRButton } from
+
+      'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/webxr/VRButton.js';
+
+    const scene = new THREE.Scene();
+
+    scene.background = new THREE.Color(0x10131a);
+
+    const camera = new THREE.PerspectiveCamera(
+
+      70, window.innerWidth / window.innerHeight, 0.1, 100
+
+    );
+
+    camera.position.set(0, 1.6, 4);
+
+    const renderer = new THREE.WebGLRenderer({
+
+      antialias: true
+
+    });
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    renderer.xr.enabled = true;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    document.body.appendChild(renderer.domElement);
+
+    document.body.appendChild(VRButton.createButton(renderer));
+
+    // Lighting
+
+    const light = new THREE.HemisphereLight(
+
+      0xffffff, 0x444455, 2
+
+    );
+
+    scene.add(light);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 2);
+
+    sun.position.set(3, 8, 5);
+
+    scene.add(sun);
+
+    // Floor
+
+    const floor = new THREE.Mesh(
+
+      new THREE.PlaneGeometry(30, 30),
+
+      new THREE.MeshStandardMaterial({
+
+        color: 0x292f3b,
+
+        roughness: 0.9
+
+      })
+
+    );
+
+    floor.rotation.x = -Math.PI / 2;
+
+    floor.position.y = 0;
+
+    scene.add(floor);
+
+    // Grid
+
+    const grid = new THREE.GridHelper(30, 30, 0x64748b, 0x343b48);
+
+    grid.position.y = 0.01;
+
+    scene.add(grid);
+
+    // Walls
+
+    function makeWall(x, y, z, w, h, d) {
+
+      const wall = new THREE.Mesh(
+
+        new THREE.BoxGeometry(w, h, d),
+
+        new THREE.MeshStandardMaterial({
+
+          color: 0x424b5c
+
+        })
+
+      );
+
+      wall.position.set(x, y, z);
+
+      scene.add(wall);
+
+    }
+
+    makeWall(0, 2.5, -8, 16, 5, 0.3);
+
+    makeWall(-8, 2.5, 0, 0.3, 5, 16);
+
+    makeWall(8, 2.5, 0, 0.3, 5, 16);
+
+    makeWall(0, 2.5, 8, 16, 5, 0.3);
+
+    // Test objects
+
+    const materials = [
+
+      0x5271ff,
+
+      0xffa62b,
+
+      0x40c98b
+
+    ];
+
+    for (let i = 0; i < 3; i++) {
+
+      const cube = new THREE.Mesh(
+
+        new THREE.BoxGeometry(0.6, 0.6, 0.6),
+
+        new THREE.MeshStandardMaterial({
+
+          color: materials[i]
+
+        })
+
+      );
+
+      cube.position.set((i - 1) * 2, 1.5, -3);
+
+      scene.add(cube);
+
+    }
+
+    // Animation
+
+    renderer.setAnimationLoop(() => {
+
+      renderer.render(scene, camera);
+
+    });
+
+    window.addEventListener('resize', () => {
+
+      camera.aspect = window.innerWidth / window.innerHeight;
+
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+    });
+
+  </script>
+
+</body>
+
+</html>
