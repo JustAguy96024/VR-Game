@@ -186,7 +186,10 @@ const vrButton = VRButton.createButton(renderer);
 
 document.body.appendChild(vrButton);
 
-  console.log("WebXR available:", !!navigator.xr);
+  document.body.insertAdjacentHTML(
+  "beforeend",
+  '<div style="position:fixed;top:10px;left:10px;color:white;background:black;padding:10px;z-index:9999">WebXR: ' + (!!navigator.xr) + '</div>'
+);
 
 scene.add(new THREE.HemisphereLight(0x9bcfff, 0x171322, 1.7));
 
