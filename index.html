@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html>
+<html lang="en">
 
 <head>
 
@@ -8,7 +8,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>VR Game</title>
+  <title>Edgerunner VR</title>
 
   <style>
 
@@ -18,25 +18,73 @@
 
       overflow: hidden;
 
-      background: #10131a;
+      background: #080b12;
+
+      color: white;
 
       font-family: Arial, sans-serif;
 
     }
 
-    #info {
+    #overlay {
+
+      position: fixed;
+
+      inset: 0;
+
+      pointer-events: none;
+
+      padding: 16px;
+
+      z-index: 2;
+
+    }
+
+    #title {
+
+      color: #73e8ff;
+
+      letter-spacing: 2px;
+
+      font-size: 15px;
+
+    }
+
+    #help {
 
       position: absolute;
 
-      top: 15px;
+      bottom: 20px;
 
-      width: 100%;
+      left: 16px;
 
-      text-align: center;
+      max-width: 380px;
 
-      color: white;
+      padding: 12px;
 
-      pointer-events: none;
+      background: #08111dcc;
+
+      border: 1px solid #28536b;
+
+      border-radius: 10px;
+
+      font-size: 13px;
+
+      line-height: 1.5;
+
+    }
+
+    #status {
+
+      position: absolute;
+
+      bottom: 20px;
+
+      right: 16px;
+
+      color: #8cecff;
+
+      font-size: 12px;
 
     }
 
@@ -46,173 +94,569 @@
 
 <body>
 
-  <div id="info">VR GAME | TEST ROOM</div>
+<div id="overlay">
 
-  <script type="module">
+  <div id="title">EDGERUNNER VR · PROTOTYPE 0.1</div>
 
-    import * as THREE from
+  <div id="help">
 
-      'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+    <b>Desktop controls:</b><br>
 
-    import { VRButton } from
+    WASD = Move<br>
 
-      'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/webxr/VRButton.js';
+    Q / E = Turn<br>
 
-    const scene = new THREE.Scene();
+    I = Inventory orb<br><br>
 
-    scene.background = new THREE.Color(0x10131a);
+    <b>Quest 3S:</b><br>
 
-    const camera = new THREE.PerspectiveCamera(
+    Enter VR and use the left thumbstick to move.
 
-      70, window.innerWidth / window.innerHeight, 0.1, 100
+    Use the right thumbstick to turn.
 
-    );
+    Bring a controller close to your chest to open inventory.
 
-    camera.position.set(0, 1.6, 4);
+  </div>
 
-    const renderer = new THREE.WebGLRenderer({
+  <div id="status">Loading world...</div>
 
-      antialias: true
+</div>
 
-    });
+<script type="importmap">
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
+{
 
-    renderer.xr.enabled = true;
+  "imports": {
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
 
-    document.body.appendChild(renderer.domElement);
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 
-    document.body.appendChild(VRButton.createButton(renderer));
+  }
 
-    // Lighting
+}
 
-    const light = new THREE.HemisphereLight(
+</script>
 
-      0xffffff, 0x444455, 2
+<script type="module">
 
-    );
+import * as THREE from "three";
 
-    scene.add(light);
+import { VRButton } from "three/addons/webxr/VRButton.js";
 
-    const sun = new THREE.DirectionalLight(0xffffff, 2);
+const status = document.getElementById("status");
 
-    sun.position.set(3, 8, 5);
+const scene = new THREE.Scene();
 
-    scene.add(sun);
+scene.background = new THREE.Color(0x080d19);
 
-    // Floor
+scene.fog = new THREE.Fog(0x080d19, 18, 75);
 
-    const floor = new THREE.Mesh(
+const camera = new THREE.PerspectiveCamera(
 
-      new THREE.PlaneGeometry(30, 30),
+  70,
 
-      new THREE.MeshStandardMaterial({
+  window.innerWidth / window.innerHeight,
 
-        color: 0x292f3b,
+  0.05,
 
-        roughness: 0.9
+  150
 
-      })
+);
 
-    );
+camera.position.set(0, 1.65, 5);
 
-    floor.rotation.x = -Math.PI / 2;
+const renderer = new THREE.WebGLRenderer({
 
-    floor.position.y = 0;
+  antialias: true
 
-    scene.add(floor);
+});
 
-    // Grid
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
 
-    const grid = new THREE.GridHelper(30, 30, 0x64748b, 0x343b48);
+renderer.setSize(window.innerWidth, window.innerHeight);
 
-    grid.position.y = 0.01;
+renderer.xr.enabled = true;
 
-    scene.add(grid);
+renderer.xr.setReferenceSpaceType("local-floor");
 
-    // Walls
+document.body.appendChild(renderer.domElement);
 
-    function makeWall(x, y, z, w, h, d) {
+const vrButton = VRButton.createButton(renderer);
 
-      const wall = new THREE.Mesh(
+document.body.appendChild(vrButton);
 
-        new THREE.BoxGeometry(w, h, d),
+scene.add(new THREE.HemisphereLight(0x9bcfff, 0x171322, 1.7));
 
-        new THREE.MeshStandardMaterial({
+const light = new THREE.DirectionalLight(0x8bdfff, 1.4);
 
-          color: 0x424b5c
+light.position.set(-8, 15, 6);
 
-        })
+scene.add(light);
 
-      );
+// FLOOR
 
-      wall.position.set(x, y, z);
+const floor = new THREE.Mesh(
 
-      scene.add(wall);
+  new THREE.PlaneGeometry(160, 160),
 
-    }
+  new THREE.MeshStandardMaterial({
 
-    makeWall(0, 2.5, -8, 16, 5, 0.3);
+    color: 0x171c29,
 
-    makeWall(-8, 2.5, 0, 0.3, 5, 16);
+    roughness: 0.95
 
-    makeWall(8, 2.5, 0, 0.3, 5, 16);
+  })
 
-    makeWall(0, 2.5, 8, 16, 5, 0.3);
+);
 
-    // Test objects
+floor.rotation.x = -Math.PI / 2;
 
-    const materials = [
+scene.add(floor);
 
-      0x5271ff,
+const grid = new THREE.GridHelper(
 
-      0xffa62b,
+  160, 80, 0x24516a, 0x1b2b3d
 
-      0x40c98b
+);
+
+grid.position.y = 0.012;
+
+scene.add(grid);
+
+// CITY BUILDINGS
+
+const materials = [
+
+  new THREE.MeshStandardMaterial({ color: 0x202b3d }),
+
+  new THREE.MeshStandardMaterial({ color: 0x29223a }),
+
+  new THREE.MeshStandardMaterial({ color: 0x1b3540 })
+
+];
+
+function addBuilding(x, z, w, h, d, index) {
+
+  const building = new THREE.Mesh(
+
+    new THREE.BoxGeometry(w, h, d),
+
+    materials[index % materials.length]
+
+  );
+
+  building.position.set(x, h / 2, z);
+
+  scene.add(building);
+
+  const neon = new THREE.Mesh(
+
+    new THREE.BoxGeometry(w * 0.72, 0.07, 0.035),
+
+    new THREE.MeshBasicMaterial({
+
+      color: index % 2 ? 0x36d9ff : 0xd34bff
+
+    })
+
+  );
+
+  neon.position.set(x, h * 0.65, z - d / 2 - 0.025);
+
+  scene.add(neon);
+
+}
+
+addBuilding(-9, -10, 5, 13, 5, 0);
+
+addBuilding(-2, -14, 6, 18, 5, 1);
+
+addBuilding(7, -11, 5, 11, 6, 2);
+
+addBuilding(13, 1, 6, 15, 5, 0);
+
+addBuilding(-13, 3, 5, 10, 6, 1);
+
+addBuilding(-8, 13, 6, 16, 5, 2);
+
+addBuilding(2, 15, 5, 12, 6, 0);
+
+addBuilding(11, 14, 7, 20, 5, 1);
+
+// INVENTORY ORB
+
+const inventory = new THREE.Group();
+
+inventory.visible = false;
+
+camera.add(inventory);
+
+inventory.position.set(0, -0.28, -0.58);
+
+const orb = new THREE.Mesh(
+
+  new THREE.SphereGeometry(0.22, 32, 24),
+
+  new THREE.MeshPhysicalMaterial({
+
+    color: 0x36cfff,
+
+    transparent: true,
+
+    opacity: 0.2,
+
+    roughness: 0.15,
+
+    metalness: 0.1,
+
+    transmission: 0.35,
+
+    emissive: 0x063b55,
+
+    emissiveIntensity: 0.7
+
+  })
+
+);
+
+inventory.add(orb);
+
+const ring = new THREE.Mesh(
+
+  new THREE.TorusGeometry(0.245, 0.008, 8, 64),
+
+  new THREE.MeshBasicMaterial({ color: 0x63eaff })
+
+);
+
+inventory.add(ring);
+
+// 30 INVENTORY SLOTS
+
+const slotGroup = new THREE.Group();
+
+inventory.add(slotGroup);
+
+for (let i = 0; i < 30; i++) {
+
+  const col = i % 5;
+
+  const row = Math.floor(i / 5);
+
+  const x = (col - 2) * 0.072;
+
+  const y = 0.19 - row * 0.072;
+
+  const slot = new THREE.Mesh(
+
+    new THREE.PlaneGeometry(0.052, 0.052),
+
+    new THREE.MeshBasicMaterial({
+
+      color: 0x8cecff
+
+    })
+
+  );
+
+  slot.position.set(x, y, 0.257);
+
+  slotGroup.add(slot);
+
+}
+
+// FOUR EQUIPMENT MARKERS
+
+const holsters = new THREE.Group();
+
+camera.add(holsters);
+
+holsters.visible = false;
+
+const markerPositions = [
+
+  [-0.22, 0.23, -0.38],
+
+  [0.22, 0.23, -0.38],
+
+  [-0.19, -0.12, -0.38],
+
+  [0.19, -0.12, -0.38]
+
+];
+
+for (const position of markerPositions) {
+
+  const marker = new THREE.Mesh(
+
+    new THREE.SphereGeometry(0.025, 12, 10),
+
+    new THREE.MeshBasicMaterial({ color: 0xffc45c })
+
+  );
+
+  marker.position.set(...position);
+
+  holsters.add(marker);
+
+}
+
+// VR CONTROLLERS
+
+const controllers = [];
+
+for (let i = 0; i < 2; i++) {
+
+  const controller = renderer.xr.getController(i);
+
+  scene.add(controller);
+
+  controllers.push(controller);
+
+}
+
+// DESKTOP CONTROLS
+
+const keys = {};
+
+window.addEventListener("keydown", event => {
+
+  keys[event.key.toLowerCase()] = true;
+
+  if (event.key.toLowerCase() === "i" && !renderer.xr.isPresenting) {
+
+    inventory.visible = !inventory.visible;
+
+    holsters.visible = inventory.visible;
+
+  }
+
+});
+
+window.addEventListener("keyup", event => {
+
+  keys[event.key.toLowerCase()] = false;
+
+});
+
+const clock = new THREE.Clock();
+
+const forward = new THREE.Vector3();
+
+const right = new THREE.Vector3();
+
+const movement = new THREE.Vector3();
+
+const chest = new THREE.Vector3();
+
+function updateDesktop(delta) {
+
+  if (renderer.xr.isPresenting) return;
+
+  const speed = 4.2 * delta;
+
+  camera.getWorldDirection(forward);
+
+  forward.y = 0;
+
+  forward.normalize();
+
+  right.crossVectors(forward, camera.up).normalize();
+
+  movement.set(0, 0, 0);
+
+  if (keys["w"]) movement.add(forward);
+
+  if (keys["s"]) movement.sub(forward);
+
+  if (keys["d"]) movement.sub(right);
+
+  if (keys["a"]) movement.add(right);
+
+  if (movement.lengthSq() > 0) {
+
+    movement.normalize().multiplyScalar(speed);
+
+    camera.position.add(movement);
+
+  }
+
+  if (keys["q"]) camera.rotation.y += 1.8 * delta;
+
+  if (keys["e"]) camera.rotation.y -= 1.8 * delta;
+
+  camera.position.y = 1.65;
+
+}
+
+function getAxes(gamepad) {
+
+  if (!gamepad || !gamepad.axes) return [0, 0];
+
+  if (gamepad.axes.length >= 4) {
+
+    return [
+
+      gamepad.axes[2] || 0,
+
+      gamepad.axes[3] || 0
 
     ];
 
-    for (let i = 0; i < 3; i++) {
+  }
 
-      const cube = new THREE.Mesh(
+  return [
 
-        new THREE.BoxGeometry(0.6, 0.6, 0.6),
+    gamepad.axes[0] || 0,
 
-        new THREE.MeshStandardMaterial({
+    gamepad.axes[1] || 0
 
-          color: materials[i]
+  ];
 
-        })
+}
 
-      );
+// VR MOVEMENT AND INVENTORY GESTURE
 
-      cube.position.set((i - 1) * 2, 1.5, -3);
+function updateVR(delta) {
 
-      scene.add(cube);
+  if (!renderer.xr.isPresenting) return;
+
+  const session = renderer.xr.getSession();
+
+  if (!session) return;
+
+  let moveX = 0;
+
+  let moveY = 0;
+
+  let turnX = 0;
+
+  let openInventory = false;
+
+  camera.getWorldDirection(forward);
+
+  forward.y = 0;
+
+  forward.normalize();
+
+  right.set(forward.z, 0, -forward.x).normalize();
+
+  for (const source of session.inputSources) {
+
+    if (!source.gamepad) continue;
+
+    const [x, y] = getAxes(source.gamepad);
+
+    if (source.handedness === "left") {
+
+      if (Math.abs(x) > 0.13) moveX = x;
+
+      if (Math.abs(y) > 0.13) moveY = y;
 
     }
 
-    // Animation
+    if (source.handedness === "right") {
 
-    renderer.setAnimationLoop(() => {
+      if (Math.abs(x) > 0.18) turnX = x;
 
-      renderer.render(scene, camera);
+    }
 
-    });
+  }
 
-    window.addEventListener('resize', () => {
+  const speed = 2.6 * delta;
 
-      camera.aspect = window.innerWidth / window.innerHeight;
+  movement.copy(right).multiplyScalar(moveX);
 
-      camera.updateProjectionMatrix();
+  movement.addScaledVector(forward, -moveY);
 
-      renderer.setSize(window.innerWidth, window.innerHeight);
+  if (movement.lengthSq() > 1) movement.normalize();
 
-    });
+  camera.position.addScaledVector(movement, speed);
 
-  </script>
+  if (Math.abs(turnX) > 0.18) {
+
+    camera.rotation.y -= turnX * 1.8 * delta;
+
+  }
+
+  camera.getWorldDirection(forward);
+
+  chest.copy(camera.position);
+
+  chest.addScaledVector(forward, 0.22);
+
+  chest.y -= 0.28;
+
+  for (const controller of controllers) {
+
+    const position = new THREE.Vector3();
+
+    controller.getWorldPosition(position);
+
+    if (position.distanceTo(chest) < 0.30) {
+
+      openInventory = true;
+
+    }
+
+  }
+
+  inventory.visible = openInventory;
+
+  holsters.visible = openInventory;
+
+}
+
+// MAIN LOOP
+
+function animate() {
+
+  const delta = Math.min(clock.getDelta(), 0.04);
+
+  updateDesktop(delta);
+
+  updateVR(delta);
+
+  renderer.render(scene, camera);
+
+}
+
+renderer.setAnimationLoop(animate);
+
+// RESIZE
+
+window.addEventListener("resize", () => {
+
+  camera.aspect = window.innerWidth / window.innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+
+    window.innerWidth,
+
+    window.innerHeight
+
+  );
+
+});
+
+renderer.xr.addEventListener("sessionstart", () => {
+
+  status.textContent = "VR active";
+
+});
+
+renderer.xr.addEventListener("sessionend", () => {
+
+  status.textContent = "VR session ended";
+
+});
+
+status.textContent = "World ready · enter VR to test";
+
+</script>
 
 </body>
 
