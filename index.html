@@ -186,10 +186,20 @@ const vrButton = VRButton.createButton(renderer);
 
 document.body.appendChild(vrButton);
 
+  (async () => {
+  let result;
+
+  try {
+    result = await navigator.xr.isSessionSupported("immersive-vr");
+  } catch (error) {
+    result = error.name;
+  }
+
   document.body.insertAdjacentHTML(
-  "beforeend",
-  '<div style="position:fixed;top:10px;left:10px;color:white;background:black;padding:10px;z-index:9999">WebXR: ' + (!!navigator.xr) + '</div>'
-);
+    "beforeend",
+    '<div style="position:fixed;top:10px;left:10px;color:white;background:black;padding:10px;z-index:9999">Immersive VR: ' + result + '</div>'
+  );
+})();
 
 scene.add(new THREE.HemisphereLight(0x9bcfff, 0x171322, 1.7));
 
