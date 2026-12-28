@@ -166,6 +166,10 @@ const camera = new THREE.PerspectiveCamera(
 
 camera.position.set(0, 1.65, 5);
 
+  const player = new THREE.Group();
+player.add(camera);
+scene.add(player);
+
 const renderer = new THREE.WebGLRenderer({
 
   antialias: true
@@ -425,7 +429,7 @@ for (let i = 0; i < 2; i++) {
 
   const controller = renderer.xr.getController(i);
 
-  scene.add(controller);
+    player.add(controller);
 
   controllers.push(controller);
 
@@ -533,94 +537,59 @@ function getAxes(gamepad) {
 
 // VR MOVEMENT AND INVENTORY GESTURE
 
+// VR MOVEMENT AND INVENTORY GESTURE
 function updateVR(delta) {
-
   if (!renderer.xr.isPresenting) return;
-
   const session = renderer.xr.getSession();
-  
   if (!session) return;
 
   let moveX = 0;
-
   let moveY = 0;
-
   let turnX = 0;
 
-  let openInventory = false;
-
-  camera.getWorldDirection(forward);
-
-  forward.y = 0;
-
-  forward.normalize();
-
-  right.set(forward.z, 0, -forward.x).normalize();
-
   for (const source of session.inputSources) {
-
     if (!source.gamepad) continue;
-
     const [x, y] = getAxes(source.gamepad);
-
     if (source.handedness === "left") {
-
       if (Math.abs(x) > 0.13) moveX = x;
-
       if (Math.abs(y) > 0.13) moveY = y;
-
     }
-
     if (source.handedness === "right") {
-
       if (Math.abs(x) > 0.18) turnX = x;
-
     }
-
   }
 
-  const speed = 2.6 * delta;
-
-  movement.copy(right).multiplyScalar(moveX);
-
-  movement.addScaledVector(forward, -moveY);
-
-  if (movement.lengthSq() > 1) movement.normalize();
-
-  camera.position.addScaledVector(movement, speed);
-
-  if (Math.abs(turnX) > 0.18) {
-
-    camera.rotation.y -= turnX * 1.8 * delta;
-
-  }
-
+  // Move the rig in the direction you're looking
   camera.getWorldDirection(forward);
+  forward.y = 0;
+  forward.normalize();
+  right.set(-forward.z, 0, forward.x);
+  movement.copy(right).multiplyScalar(moveX);
+  movement.addScaledVector(forward, -moveY);
+  if (movement.lengthSq() > 1) movement.normalize();
+  player.position.addScaledVector(movement, 2.6 * delta);
 
-  chest.copy(camera.position);
+  // Turn around your head, not the middle of your room
+  const head = new THREE.Vector3();
+  camera.getWorldPosition(head);
+  const angle = -turnX * 1.8 * delta;
+  player.position.sub(head).applyAxisAngle(camera.up, angle).add(head);
+  player.rotation.y += angle;
 
+  // Inventory gesture
+  camera.getWorldPosition(chest);
+  camera.getWorldDirection(forward);
   chest.addScaledVector(forward, 0.22);
-
   chest.y -= 0.28;
 
+  let openInventory = false;
   for (const controller of controllers) {
-
     const position = new THREE.Vector3();
-
     controller.getWorldPosition(position);
-
-    if (position.distanceTo(chest) < 0.30) {
-
-      openInventory = true;
-
-    }
-
+    if (position.distanceTo(chest) < 0.30) openInventory = true;
   }
-
   inventory.visible = openInventory;
-
   holsters.visible = openInventory;
-
 }
 
 // MAIN LOOP
