@@ -539,6 +539,12 @@ function updateVR(delta) {
 
   const session = renderer.xr.getSession();
 
+console.log("VR INPUTS:", session.inputSources.map(source => ({
+  hand: source.handedness,
+  axes: source.gamepad?.axes,
+  buttons: source.gamepad?.buttons.length
+})));
+  
   if (!session) return;
 
   let moveX = 0;
